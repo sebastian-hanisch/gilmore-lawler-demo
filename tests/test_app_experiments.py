@@ -39,7 +39,7 @@ def test_the_experiments_the_hand_examples_the_limits_table_and_the_formulation_
     at = _app()
     headings = [s.value for s in at.subheader]
     assert [h.split(":")[0] for h in headings if h.startswith("🔬")] == [f"🔬 Experiment {i}" for i in (1, 2, 5)] and "🚧 Wo die Annahmen enden" in headings
-    assert [e.label for e in at.expander] == ["So funktioniert es", "Drei Handbeispiele zum Nachrechnen", "📐 Mathematische Formulierung"]
+    assert [e.label for e in at.expander] == ["💬 In einfachen Worten", "So funktioniert es", "Drei Handbeispiele zum Nachrechnen", "📐 Mathematische Formulierung"]
     assert not at.error and len(at.get("plotly_chart")) == 4
 
 

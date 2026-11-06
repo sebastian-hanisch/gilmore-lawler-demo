@@ -68,9 +68,20 @@ st.markdown(
 Gemessen wird, **wie grob** sie ist: bei bis zu neun Bauteilen gegen das aufgezählte Optimum, darüber gegen die beste gefundene Lösung. Die sechs Familien der Flussmatrix sind **eigene, einfache Erfindungen** (aus Stück 2), keine echten Platinen und keine QAPLIB-Instanzen.
 Stück 3 der Reihe „Anordnen: relaxieren und runden“; Heuristiken wie Tabu-Suche und Annealing stehen in der Fall-Demo [Tor-Zuordnung](https://sebastianhanisch-dockdoor-demo.streamlit.app/).
 
-Weiter unten: **fünf Experimente** (**🔬**), **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**.
+Wer die Frage zuerst ohne Fachbegriffe verstehen will, öffnet „💬 In einfachen Worten“. Weiter unten: **fünf Experimente** (**🔬**), **🚧 Wo die Annahmen enden** und der Expander **📐 Mathematische Formulierung**.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/schranke-ohne-aufzaehlen-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Gegeben sind Bauteile und ebenso viele Plätze auf einem Raster. Zwischen manchen Bauteilen läuft Verkehr, der Fluss, zwischen anderen keiner. Gesucht ist die Anordnung, bei der die Summe aus Fluss mal Abstand am kleinsten ist. Alle Anordnungen durchzuprobieren geht nur bei kleinen Aufgaben. Die Schranke geht anders vor: Für jedes Bauteil und jeden Platz rechnet sie aus, was die übrigen Bauteile mindestens kosten, wenn man vergisst, dass jeder Platz nur einmal vergeben wird. Dann wählt sie für jedes Bauteil genau einen Platz so, dass die Summe dieser Mindestwerte möglichst klein ist, und halbiert sie. Das Ergebnis ist eine Zahl, unter die keine Anordnung fallen kann. Wie nah sie am Besten liegt, messen die Experimente. Die Aufgaben sind erfunden.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/schranke-ohne-aufzaehlen-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 
 with st.expander("So funktioniert es", expanded=True):
     st.markdown(
@@ -195,7 +206,7 @@ else:
     st.markdown("---")
 
     st.subheader("🔬 Experiment 4: Hängt die Lücke am Fluss?")
-    st.caption("Man hofft, dass die Schranke bei dichtem Fluss schwächer wird. Ein Punkt je Instanz: Dichte (oder Flussdominanz) gegen Lücke, und die Rangkorrelation (Spearman) für alle gerechneten Größen. Die Unsicherheit steht in der Tabelle.")
+    st.caption("Vermutung: Die Schranke wird bei dichtem Fluss schwächer. Ein Punkt je Instanz: Dichte (oder Flussdominanz) gegen Lücke, und die Rangkorrelation (Spearman) für alle gerechneten Größen. Die Unsicherheit steht in der Tabelle.")
     labels = {"dens": "Dichte (Anteil Paare mit Fluss)", "fd": "Flussdominanz fd"}
     pick = st.selectbox("Kennzahl im Streudiagramm", list(labels), key="predictor_select", format_func=lambda k: labels[k])
     p1, p2 = st.columns(2)
@@ -257,10 +268,10 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Die sechs Familien sind erfunden** | Echte Platinen oder QAPLIB-Instanzen haben andere Strukturen. Jede Aussage gilt nur für diese Familien mit diesen Parametern. | – |
-| **Das Optimum ist nur bis n = 9 bekannt** | Ab n = 12 steht die beste von 200 steilsten Abstiegen an seiner Stelle: sie ist eine obere Schranke, kein Optimum. Die angegebene Lücke ist dann eine obere Grenze der wahren Lücke und kann deutlich kleiner sein. | Stück 8 (Branch and Bound) |
+| **Das Optimum ist nur bis n = 9 bekannt** | Ab n = 12 steht die beste von 200 steilsten Abstiegen an seiner Stelle: sie ist eine obere Schranke, kein Optimum. Die angegebene Lücke ist dann eine obere Grenze der wahren Lücke und ist höchstens so groß wie angegeben; wie viel kleiner die wahre Lücke ist, ist hier nicht bekannt. | Stück 8 (Branch and Bound) |
 | **Eine Schranke, die einfachste** | Die Gilmore–Lawler-Schranke ist die gröbste der Schrankenleiter; stärkere (Eigenwerte, Linearisierung, Semidefinit) folgen in späteren Stücken und kosten mehr Rechenzeit. | Stück 4, 5, 7 |
 | **Wenige Instanzen** | 20 Instanzen je Familie (n = 6, 8) und 10 (n ≥ 12): Unterschiede von wenigen Prozentpunkten zwischen Familien sind nicht belastbar; die Rangkorrelationen schwanken um grob ±0,19. | – |
-| **Runden ist keine Suche** | Die Anordnung aus der Zuordnung ist keine gute Lösung (sie liegt weit über dem Optimum); wie gut Tabu-Suche oder Annealing sind, ist hier nicht gemessen und steht dort; der Abstieg aus 200 Starts liegt jedoch deutlich unter dem Runden. | Fall-Demo Tor-Zuordnung, Trajektorien-Metaheuristiken |
+| **Runden ist keine Suche** | Die Anordnung aus der Zuordnung ist keine gute Lösung (sie liegt weit über dem Optimum); wie gut Tabu-Suche oder Annealing sind, ist hier nicht gemessen und steht dort; ab n = 12 ist der beste Abstieg der Vergleichswert, das Runden liegt im Median 31,8 / 33,0 / 34,9 % darüber (n = 12 / 16 / 20). | Fall-Demo Tor-Zuordnung, Trajektorien-Metaheuristiken |
 | **Nur Quadratische Zuordnung in der Koopmans–Beckmann-Form** | Symmetrische Flüsse und Abstände, ganzzahlig; asymmetrische Fälle brauchen eine leicht andere Rechnung und sind hier nicht umgesetzt. | – |
 """
 )
@@ -268,6 +279,27 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/schranke-ohne-aufzaehlen-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind $n$ Bauteile mit einem Fluss zwischen je zwei Bauteilen und $n$ Plätze mit Abständen. Gesucht ist die Anordnung mit den kleinsten Kosten. Die Schranke ist eine Zahl, unter die keine Anordnung fallen kann.
+
+| Symbol | Bedeutung |
+|---|---|
+| $F_{ij}$ | Fluss zwischen Bauteil $i$ und Bauteil $j$ (symmetrisch, ganzzahlig) |
+| $D_{kl}$ | Abstand zwischen Platz $k$ und Platz $l$ |
+| $p$, $p_i$ | die Anordnung: Bauteil $i$ sitzt auf Platz $p_i$ |
+| $\mathrm{cost}(p)$ | Summe über alle Paare von Fluss mal Abstand der beiden Plätze |
+| $f^{(i)}_\uparrow$ | Flüsse von Bauteil $i$ zu den anderen Bauteilen, aufsteigend sortiert |
+| $d^{(k)}_\downarrow$ | Abstände von Platz $k$ zu den anderen Plätzen, absteigend sortiert |
+| $L_{ik}$ | Mindestkosten der übrigen Bauteile, wenn Bauteil $i$ auf Platz $k$ sitzt und man vergisst, dass sie verschiedene Plätze brauchen |
+| $\mathrm{GLB}$ | die Gilmore–Lawler-Schranke: der halbe Wert der besten Zuordnung über die Matrix $L$ |
+| $\mathrm{opt}$ | kleinste Kosten über alle Anordnungen (aufgezählt, nur bis $n = 9$) |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/schranke-ohne-aufzaehlen-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Die Aufgabe (wie in Stück 1).** Symmetrischer Fluss $F \in \mathbb{N}^{n \times n}$, symmetrischer Abstand $D$ der Plätze, beide mit Diagonale 0; gesucht ist die Permutation $p$ (Bauteil $i$ auf Platz $p_i$) mit kleinsten Kosten $\mathrm{cost}(p) = \sum_{i<k} F_{ik}\, D_{p_i p_k}$.
