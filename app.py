@@ -64,7 +64,7 @@ with st.container(key="kopf"):
 st.markdown(
     """
 **Welche Zahl lässt sich beweisen, ohne alles zu probieren?** Dieselbe Aufgabe wie in Stück 1 und 2: `n` Bauteile auf `n` Plätze, Kosten gleich der Summe aus **Fluss mal Abstand** über alle Paare. Die **Gilmore–Lawler-Schranke** rechnet für jedes Paar
-(Bauteil, Platz), was die übrigen Bauteile **mindestens** kosten, und wählt dann per **linearer Zuordnung** die kleinste Summe: ein Wert, unter den keine Anordnung fallen kann, in Bruchteilen einer Sekunde, auch bei Instanzen, die sich nicht aufzählen lassen.
+(Bauteil, Platz), was die übrigen Bauteile **mindestens** kosten, und wählt dann per **linearer Zuordnung** die kleinste Summe: ein Wert, unter den keine Anordnung fallen kann, in Millisekunden, auch bei Instanzen, die sich nicht aufzählen lassen.
 Gemessen wird, **wie grob** sie ist: bei bis zu neun Bauteilen gegen das aufgezählte Optimum, darüber gegen die beste gefundene Lösung. Die sechs Familien der Flussmatrix sind **eigene, einfache Erfindungen** (aus Stück 2), keine echten Platinen und keine QAPLIB-Instanzen.
 Stück 3 der Reihe „Anordnen: relaxieren und runden“; Heuristiken wie Tabu-Suche und Annealing stehen in der Fall-Demo [Tor-Zuordnung](https://sebastianhanisch-dockdoor-demo.streamlit.app/).
 
@@ -161,11 +161,11 @@ else:
 # --- Experimente 2 bis 4: Vergleiche mit aufgezähltem Optimum ----------------------------------------------------------------------------------
 
 st.subheader("🔬 Experiment 2: Wie weit liegt die Schranke unter dem Optimum?")
-st.caption("Je Familie 20 feste Instanzen (Seeds 100000 bis 100019), alle Anordnungen aufgezählt: die Lücke der Schranke zum Optimum. Die Größe wählen und die Rechnung starten (n = 6: Sekunden, n = 8: rund zwei Minuten).")
+st.caption("Je Familie 20 feste Instanzen (Seeds 100000 bis 100019), alle Anordnungen aufgezählt: die Lücke der Schranke zum Optimum. Die Größe wählen und die Rechnung starten (n = 6: Sekunden, n = 8: rund vier Minuten).")
 sweep_n = st.radio("Größe des Vergleichs", C.SWEEP_SIZES, key="sweep_n", horizontal=True, format_func=lambda x: f"n = {x}")
 done = st.session_state.setdefault("sweeps_done", {})
 if not done.get(sweep_n):
-    wait = "wenige Sekunden" if sweep_n == 6 else "rund zwei Minuten (auf Streamlit Cloud eher länger)"
+    wait = "wenige Sekunden" if sweep_n == 6 else "rund vier Minuten (auf Streamlit Cloud eher länger)"
     st.info(f"Der Vergleich für n = {sweep_n} rechnet 6 Reihen zu je 20 Instanzen und dauert {wait}. Mit dem Knopf starten:")
     if st.button(f"⏱️ Vergleich für n = {sweep_n} rechnen", key=f"sweep_button_{sweep_n}"):
         bar = st.progress(0.0, text="Rechne die Familien …")
@@ -260,7 +260,7 @@ st.markdown(
 | **Das Optimum ist nur bis n = 9 bekannt** | Ab n = 12 steht die beste von 200 steilsten Abstiegen an seiner Stelle: sie ist eine obere Schranke, kein Optimum. Die angegebene Lücke ist dann eine obere Grenze der wahren Lücke und kann deutlich kleiner sein. | Stück 8 (Branch and Bound) |
 | **Eine Schranke, die einfachste** | Die Gilmore–Lawler-Schranke ist die gröbste der Schrankenleiter; stärkere (Eigenwerte, Linearisierung, Semidefinit) folgen in späteren Stücken und kosten mehr Rechenzeit. | Stück 4, 5, 7 |
 | **Wenige Instanzen** | 20 Instanzen je Familie (n = 6, 8) und 10 (n ≥ 12): Unterschiede von wenigen Prozentpunkten zwischen Familien sind nicht belastbar; die Rangkorrelationen schwanken um grob ±0,19. | – |
-| **Runden ist keine Suche** | Die Anordnung aus der Zuordnung ist keine gute Lösung (sie liegt weit über dem Optimum); Tabu-Suche oder Annealing leisten viel mehr. Dort steht, wie gut Metaheuristiken sind, nicht hier. | Fall-Demo Tor-Zuordnung, Trajektorien-Metaheuristiken |
+| **Runden ist keine Suche** | Die Anordnung aus der Zuordnung ist keine gute Lösung (sie liegt weit über dem Optimum); wie gut Tabu-Suche oder Annealing sind, ist hier nicht gemessen und steht dort; der Abstieg aus 200 Starts liegt jedoch deutlich unter dem Runden. | Fall-Demo Tor-Zuordnung, Trajektorien-Metaheuristiken |
 | **Nur Quadratische Zuordnung in der Koopmans–Beckmann-Form** | Symmetrische Flüsse und Abstände, ganzzahlig; asymmetrische Fälle brauchen eine leicht andere Rechnung und sind hier nicht umgesetzt. | – |
 """
 )

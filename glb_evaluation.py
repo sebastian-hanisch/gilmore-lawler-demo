@@ -257,7 +257,7 @@ def verdict_large(by_n: dict):
     med = {n: float(np.median([r["gap"] for r in pooled(by_n[n])])) for n in sizes}
     grows = len(sizes) > 1 and all(med[sizes[i + 1]] > med[sizes[i]] for i in range(len(sizes) - 1))
     parts = "; ".join(f"n = {n}: {pct(med[n], 1)} ({', '.join(f'{fam(f)} {pct(gap_summary(by_n[n][f])['median'])}' for f in C.FAMILIES if by_n[n].get(f))})" for n in sizes)
-    claim = "Die höchstens vorhandene Lücke wächst mit n" if grows else "Die höchstens vorhandene Lücke wächst in dieser Messung nicht gleichmäßig mit n"
+    claim = "Die ausgewiesene obere Grenze der Lücke wächst mit n" if grows else "Die ausgewiesene obere Grenze der Lücke wächst in dieser Messung nicht gleichmäßig mit n"
     return ("warning" if grows else "info"), (f"Schranke gegen die beste gefundene Lösung (beste von {C.STARTS} Abstiegen), Median der Lücke über alle Familien: {parts}. {claim}. Die Zahlen sind obere Grenzen der wahren Lücke: das Optimum ist unbekannt "
                                              f"und die gefundene Lösung kann über ihm liegen.")
 
