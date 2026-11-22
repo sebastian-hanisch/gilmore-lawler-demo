@@ -89,7 +89,7 @@ with st.expander("So funktioniert es", expanded=True):
 1. **Die Matrix `L`:** für jedes Bauteil `i` und jeden Platz `k` die kleinsten Kosten, die die übrigen Bauteile haben können, wenn `i` auf `k` sitzt: Flüsse von `i` aufsteigend, Abstände von `k` absteigend sortiert und multipliziert. Dabei wird **nicht** darauf geachtet, dass die übrigen Bauteile verschiedene Plätze brauchen: darum ist es nur ein Mindestwert.
 2. **Die Zuordnung:** jedes Bauteil bekommt genau einen Platz, die Summe der `L`-Werte soll klein sein (**Ungarische Methode**). Der halbe Wert (jedes Paar kommt zweimal vor) ist die **Schranke**: keine Anordnung kostet weniger.
 3. **Die Lücke:** (Optimum − Schranke) / Optimum. Bei Instanzen, die sich nicht aufzählen lassen, steht die beste gefundene Lösung (beste von 200 steilsten Abstiegen) an der Stelle des Optimums; die Lücke ist dann **höchstens** so groß.
-4. **Das Runden:** die Zuordnung der linearen Aufgabe ist selbst eine Anordnung; ihre echten Kosten sind eine **obere** Schranke.
+4. **Das Runden:** die Zuordnung des linearen Zuordnungsproblems (LAP) ist selbst eine Anordnung; ihre echten Kosten sind eine **obere** Schranke.
 5. **Feste Instanzen:** Vergleiche laufen über je 20 feste Seeds (n = 6, 8) oder 10 (n = 12, 16, 20), nie über einen einzelnen.
         """
     )
@@ -272,7 +272,7 @@ st.markdown(
 | **Eine Schranke, die einfachste** | Die Gilmore–Lawler-Schranke ist die gröbste der Schrankenleiter; stärkere (Eigenwerte, Linearisierung, Semidefinit) folgen in späteren Stücken und kosten mehr Rechenzeit. | Stück 4, 5, 7 |
 | **Wenige Instanzen** | 20 Instanzen je Familie (n = 6, 8) und 10 (n ≥ 12): Unterschiede von wenigen Prozentpunkten zwischen Familien sind nicht belastbar; die Rangkorrelationen schwanken um grob ±0,19. | – |
 | **Runden ist keine Suche** | Die Anordnung aus der Zuordnung ist keine gute Lösung (sie liegt weit über dem Optimum); wie gut Tabu-Suche oder Annealing sind, ist hier nicht gemessen und steht dort; ab n = 12 ist der beste Abstieg der Vergleichswert, das Runden liegt im Median 31,8 / 33,0 / 34,9 % darüber (n = 12 / 16 / 20). | Fall-Demo Tor-Zuordnung, Trajektorien-Metaheuristiken |
-| **Nur Quadratische Zuordnung in der Koopmans–Beckmann-Form** | Symmetrische Flüsse und Abstände, ganzzahlig; asymmetrische Fälle brauchen eine leicht andere Rechnung und sind hier nicht umgesetzt. | – |
+| **Nur das quadratische Zuordnungsproblem (QAP) in der Koopmans–Beckmann-Form** | Symmetrische Flüsse und Abstände, ganzzahlig; asymmetrische Fälle brauchen eine leicht andere Rechnung und sind hier nicht umgesetzt. | – |
 """
 )
 
@@ -308,12 +308,12 @@ with st.expander("📐 Mathematische Formulierung"):
 $$L_{ik} = \langle f^{(i)}_\uparrow,\; d^{(k)}_\downarrow \rangle.$$
 Nach der Umordnungsungleichung ist das die kleinste Summe $\sum_{j \ne i} F_{ij}\, D_{k\,q(j)}$ über alle Zuordnungen $q$ der anderen Bauteile zu den anderen Plätzen; weil $q$ hier **nicht** mit den Plätzen der anderen Bauteile in $p$ übereinstimmen muss, ist es ein Mindestwert.
 
-**Die Schranke.** Für jede Permutation $p$ ist $\mathrm{cost}(p) = \tfrac12 \sum_i \sum_{j \ne i} F_{ij} D_{p_i p_j} \ge \tfrac12 \sum_i L_{i p_i}$. Die kleinste rechte Seite über alle Permutationen ist eine lineare Zuordnungsaufgabe
+**Die Schranke.** Für jede Permutation $p$ ist $\mathrm{cost}(p) = \tfrac12 \sum_i \sum_{j \ne i} F_{ij} D_{p_i p_j} \ge \tfrac12 \sum_i L_{i p_i}$. Die kleinste rechte Seite über alle Permutationen ist ein lineares Zuordnungsproblem (LAP)
 $$\mathrm{GLB} = \tfrac12 \min_{p} \sum_i L_{i p_i},$$
 lösbar in $O(n^3)$ (Ungarische Methode). Die **Zeilenminimum-Schranke** $\tfrac12 \sum_i \min_k L_{ik}$ lässt die Forderung weg, dass die Plätze verschieden sind; sie ist nie größer als die GLB.
 
 **Lücke und Runden.** Die Lücke ist $(\mathrm{opt} - \mathrm{GLB})/\mathrm{opt}$. Ohne bekanntes Optimum steht die beste gefundene Lösung $U \ge \mathrm{opt}$ an dessen Stelle: wegen $\mathrm{GLB}/U \le \mathrm{GLB}/\mathrm{opt}$ ist $(U - \mathrm{GLB})/U \ge (\mathrm{opt} - \mathrm{GLB})/\mathrm{opt}$,
-also eine **obere Grenze** der wahren Lücke. Die Zuordnung $p^\ast$ der linearen Aufgabe ist selbst eine Anordnung; $\mathrm{cost}(p^\ast) \ge \mathrm{opt}$ ist eine obere Schranke.
+also eine **obere Grenze** der wahren Lücke. Die Zuordnung $p^\ast$ des LAP ist selbst eine Anordnung; $\mathrm{cost}(p^\ast) \ge \mathrm{opt}$ ist eine obere Schranke.
 
 **Rangkorrelation.** Spearman: Pearson-Korrelation der Ränge (Gleichstände mit mittlerem Rang), Unsicherheit grob $1{,}96 \cdot 1{,}06/\sqrt{N-3}$ (Näherung, nur eine Größenordnung): Sie geht auf die Näherung der Streuung der Fisher-transformierten Spearman-Korrelation nach Fieller, Hartley und Pearson (1957) zurück, Quelle hier **nicht nachgelesen**. Dort ist 1,06 der Faktor der Varianz (Streuung also $\sqrt{1{,}06} \approx 1{,}03$); die Demo nimmt 1,06 für die Streuung selbst und rechnet nicht von der Fisher-Skala zurück.
 
